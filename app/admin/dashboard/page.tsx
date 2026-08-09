@@ -20,6 +20,11 @@ type DashboardData = {
     mostrador: number
   }
   productosMasVendidos: Array<{ name: string; monto: number; cantidad: number }>
+  // ✅ NUEVAS PROPIEDADES PARA TENDENCIA
+  totalAnterior: number
+  variacion: number
+  textoVariacion: string
+  periodoComparativa: string
 }
 
 const DEFAULT_DATA: DashboardData = {
@@ -29,7 +34,12 @@ const DEFAULT_DATA: DashboardData = {
   ticketPromedio: 0,
   diasConVentas: 1,
   porTipo: { delivery: 0, retiro: 0, doblefila: 0, mesa: 0, mostrador: 0 },
-  productosMasVendidos: []
+  productosMasVendidos: [],
+  // ✅ NUEVAS PROPIEDADES CON VALORES POR DEFECTO
+  totalAnterior: 0,
+  variacion: 0,
+  textoVariacion: "Sin datos",
+  periodoComparativa: "vs anterior"
 }
 
 export default function DashboardPage() {
@@ -283,7 +293,7 @@ export default function DashboardPage() {
           </div>
         )}
       </div>
-      {/* GRÁFICO DE EVOLUCIÓN DE VENTAS */}
+      {/* 📈 GRÁFICO DE EVOLUCIÓN DE VENTAS */}
       <div className="rounded-3xl bg-[#111] p-5 ring-1 ring-[#333] mt-6">
         <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between mb-4 gap-3">
           <h3 className="text-sm font-bold uppercase tracking-wide text-gray-400 flex items-center gap-2">
@@ -311,22 +321,34 @@ export default function DashboardPage() {
         ) : evolucion.length > 0 ? (
           <div className="h-64 w-full">
             <ResponsiveContainer width="100%" height="100%">
-              <LineChart data={evolucion} margin={{ top: 5, right: 20, left: -10, bottom: 5 }}>
+              <LineChart 
+                data={evolucion} 
+                margin={{ top: 5, right: 20, left: 10, bottom: 5 }}
+              >
                 <CartesianGrid strokeDasharray="3 3" stroke="#333" vertical={false} />
                 <XAxis 
                   dataKey="nombre" 
                   stroke="#666" 
-                  tick={{ fill: '#666', fontSize: 11 }}
+                  tick={{ fill: '#666', fontSize: 10 }}
                   interval={periodoEvolucion === "dia" ? 6 : "preserveStartEnd"}
+                  angle={-45}
+                  textAnchor="end"
+                  height={60}
                 />
                 <YAxis 
                   stroke="#666" 
                   tick={{ fill: '#666', fontSize: 11 }}
                   tickFormatter={(value) => `$${(value / 1000).toFixed(0)}k`}
+                  width={60}
                 />
                 <Tooltip 
-                  contentStyle={{ backgroundColor: '#1a1a1a', border: '1px solid #333', borderRadius: '8px', color: '#fff' }}
-                  formatter={(value: number) => [formatPrice(value), "Facturado"]}
+                  contentStyle={{ 
+                    backgroundColor: '#1a1a1a', 
+                    border: '1px solid #333', 
+                    borderRadius: '8px', 
+                    color: '#fff' 
+                  }}
+                  formatter={(value: any) => [formatPrice(Number(value)), "Facturado"]}
                   labelStyle={{ color: '#ff751f', fontWeight: 'bold' }}
                 />
                 <Line 
