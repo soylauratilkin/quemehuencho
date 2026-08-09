@@ -4,6 +4,7 @@ import { useState, useEffect } from "react"
 import { ArrowLeft, TrendingUp, TrendingDown, Minus, ShoppingCart, DollarSign, Package, Bike, Store, Car, Users, LayoutGrid } from "lucide-react"
 import { useRouter } from "next/navigation"
 import { formatPrice } from "@/lib/menu-data"
+import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from "recharts"
 
 type DashboardData = {
   totalHoy: number
@@ -36,6 +37,32 @@ export default function DashboardPage() {
   const [data, setData] = useState<DashboardData>(DEFAULT_DATA)
   const [loading, setLoading] = useState(true)
   const [periodo, setPeriodo] = useState<"hoy" | "semana" | "mes">("mes")
+  const [evolucion, setEvolucion] = useState<any[]>([])
+  const [loadingEvolucion, setLoadingEvolucion] = useState(true)
+  const [periodoEvolucion, setPeriodoEvolucion] = useState<"dia" | "semana" | "mes">("dia")
+  
+     useEffect(() => {
+     cargarEvolucion()
+   }, [periodoEvolucion])
+
+   async function cargarEvolucion() {
+     setLoadingEvolucion(true)
+     try {
+       const dias = periodoEvolucion === "dia" ? 30 : periodoEvolucion === "semana" ? 84 : 365
+       const res = await fetch(`/api/admin/evolucion?periodo=${periodoEvolucion}&dias=${dias}`)
+       const json = await res.json()
+       
+       const datosGrafico = json.labels.map((label: string, idx: number) => ({
+         nombre: label,
+         total: json.valores[idx] || 0
+       }))
+       setEvolucion(datosGrafico)
+     } catch (e) {
+       console.error("Error cargando evolución:", e)
+     } finally {
+       setLoadingEvolucion(false)
+     }
+   }
 
   useEffect(() => {
     cargarDashboard()
@@ -253,6 +280,69 @@ export default function DashboardPage() {
                 })}
               </div>
             </div>
+          </div>
+        )}
+      </div>
+      {/* GRÁFICO DE EVOLUCIÓN DE VENTAS */}
+      <div className="rounded-3xl bg-[#111] p-5 ring-1 ring-[#333] mt-6">
+        <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between mb-4 gap-3">
+          <h3 className="text-sm font-bold uppercase tracking-wide text-gray-400 flex items-center gap-2">
+            📈 Evolución de Facturación
+          </h3>
+          <div className="flex gap-1 rounded-xl bg-[#0a0a0a] p-1">
+            {(["dia", "semana", "mes"] as const).map((p) => (
+              <button
+                key={p}
+                onClick={() => setPeriodoEvolucion(p)}
+                className={`rounded-lg px-3 py-1 text-xs font-bold capitalize transition-all ${
+                  periodoEvolucion === p ? "bg-[#ff751f] text-black" : "text-gray-400 hover:text-white"
+                }`}
+              >
+                {p === "dia" ? "Diaria" : p === "semana" ? "Semanal" : "Mensual"}
+              </button>
+            ))}
+          </div>
+        </div>
+        
+        {loadingEvolucion ? (
+          <div className="h-64 flex items-center justify-center text-gray-500 animate-pulse">
+            Cargando histórico...
+          </div>
+        ) : evolucion.length > 0 ? (
+          <div className="h-64 w-full">
+            <ResponsiveContainer width="100%" height="100%">
+              <LineChart data={evolucion} margin={{ top: 5, right: 20, left: -10, bottom: 5 }}>
+                <CartesianGrid strokeDasharray="3 3" stroke="#333" vertical={false} />
+                <XAxis 
+                  dataKey="nombre" 
+                  stroke="#666" 
+                  tick={{ fill: '#666', fontSize: 11 }}
+                  interval={periodoEvolucion === "dia" ? 6 : "preserveStartEnd"}
+                />
+                <YAxis 
+                  stroke="#666" 
+                  tick={{ fill: '#666', fontSize: 11 }}
+                  tickFormatter={(value) => `$${(value / 1000).toFixed(0)}k`}
+                />
+                <Tooltip 
+                  contentStyle={{ backgroundColor: '#1a1a1a', border: '1px solid #333', borderRadius: '8px', color: '#fff' }}
+                  formatter={(value: number) => [formatPrice(value), "Facturado"]}
+                  labelStyle={{ color: '#ff751f', fontWeight: 'bold' }}
+                />
+                <Line 
+                  type="monotone" 
+                  dataKey="total" 
+                  stroke="#ff751f" 
+                  strokeWidth={3}
+                  dot={{ fill: '#0a0a0a', stroke: '#ff751f', strokeWidth: 2, r: 4 }}
+                  activeDot={{ r: 6, fill: '#ff751f' }}
+                />
+              </LineChart>
+            </ResponsiveContainer>
+          </div>
+        ) : (
+          <div className="h-64 flex items-center justify-center text-gray-500 text-sm">
+            No hay datos suficientes para este período
           </div>
         )}
       </div>
