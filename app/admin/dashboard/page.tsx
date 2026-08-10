@@ -4,7 +4,7 @@ import { useState, useEffect } from "react"
 import { ArrowLeft, TrendingUp, TrendingDown, Minus, ShoppingCart, DollarSign, Package, Bike, Store, Car, Users, LayoutGrid } from "lucide-react"
 import { useRouter } from "next/navigation"
 import { formatPrice } from "@/lib/menu-data"
-import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from "recharts"
+import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, ReferenceLine } from "recharts"
 
 type DashboardData = {
   totalHoy: number
@@ -51,6 +51,15 @@ export default function DashboardPage() {
   const [loadingEvolucion, setLoadingEvolucion] = useState(true)
   const [periodoEvolucion, setPeriodoEvolucion] = useState<"dia" | "semana" | "mes">("dia")
   
+
+  // Función para detectar si una fecha es domingo
+  const esDomingo = (fechaStr: string) => {
+    if (!fechaStr.includes("-")) return false;
+    const partes = fechaStr.split("-");
+    const fecha = new Date(parseInt(partes[0]), parseInt(partes[1]) - 1, parseInt(partes[2]));
+    return fecha.getDay() === 0; // 0 = Domingo
+  }
+
      useEffect(() => {
      cargarEvolucion()
    }, [periodoEvolucion])
@@ -62,15 +71,16 @@ export default function DashboardPage() {
        const res = await fetch(`/api/admin/evolucion?periodo=${periodoEvolucion}&dias=${dias}`)
        const json = await res.json()
        
-          // ✅ SIMPLIFICADO: Usamos el label tal cual viene (yyyy-mm o yyyy-mm-dd)
-        const datosGrafico = json.labels
-          .map((label: string, idx: number) => ({
-            nombre: label, 
-            total: json.valores[idx] || 0
-          }))
-          .sort((a, b) => a.nombre.localeCompare(b.nombre)) // Refuerzo de orden en frontend
-          
-        setEvolucion(datosGrafico)
+      type PuntoGrafico = { nombre: string; total: number }
+      
+      const datosGrafico = json.labels
+        .map((label: string, idx: number): PuntoGrafico => ({
+          nombre: label,
+          total: json.valores[idx] || 0
+        }))
+        .filter((item: PuntoGrafico) => !item.nombre.includes("NaN"))
+        .sort((a: PuntoGrafico, b: PuntoGrafico) => a.nombre.localeCompare(b.nombre))  
+      setEvolucion(datosGrafico)
 
      } catch (e) {
        console.error("Error cargando evolución:", e)
@@ -331,6 +341,20 @@ export default function DashboardPage() {
                 margin={{ top: 5, right: 20, left: 10, bottom: 5 }}
               >
                 <CartesianGrid strokeDasharray="3 3" stroke="#333" vertical={false} />
+                
+                {/* ✅ Líneas verticales suaves en domingos (solo en vista diaria) */}
+                {periodoEvolucion === "dia" && evolucion.map((punto, idx) => 
+                  esDomingo(punto.nombre) ? (
+                    <ReferenceLine 
+                      key={idx} 
+                      x={punto.nombre} 
+                      stroke="#ff751f" 
+                      strokeOpacity={0.3}
+                      strokeDasharray="3 3"
+                    />
+                  ) : null
+                )}
+
                 <XAxis 
                   dataKey="nombre" 
                   stroke="#666" 
