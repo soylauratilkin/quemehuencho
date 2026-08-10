@@ -62,13 +62,16 @@ export default function DashboardPage() {
        const res = await fetch(`/api/admin/evolucion?periodo=${periodoEvolucion}&dias=${dias}`)
        const json = await res.json()
        
-        // ✅ SIMPLIFICADO: Usamos el label tal cual viene (yyyy-mm o yyyy-mm-dd)
-        const datosGrafico = json.labels.map((label: string, idx: number) => ({
-          nombre: label, 
-          total: json.valores[idx] || 0
-        }))
-        
+          // ✅ SIMPLIFICADO: Usamos el label tal cual viene (yyyy-mm o yyyy-mm-dd)
+        const datosGrafico = json.labels
+          .map((label: string, idx: number) => ({
+            nombre: label, 
+            total: json.valores[idx] || 0
+          }))
+          .sort((a, b) => a.nombre.localeCompare(b.nombre)) // Refuerzo de orden en frontend
+          
         setEvolucion(datosGrafico)
+
      } catch (e) {
        console.error("Error cargando evolución:", e)
      } finally {
