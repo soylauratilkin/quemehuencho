@@ -4,6 +4,7 @@ import { useState, useEffect } from "react"
 import { ArrowLeft, TrendingUp, TrendingDown, Minus, ShoppingCart, DollarSign, Package, Bike, Store, Car, Users, LayoutGrid } from "lucide-react"
 import { useRouter } from "next/navigation"
 import { formatPrice } from "@/lib/menu-data"
+import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, ReferenceLine } from "recharts"
 
 type DashboardData = {
   totalHoy: number
@@ -19,6 +20,11 @@ type DashboardData = {
     mostrador: number
   }
   productosMasVendidos: Array<{ name: string; monto: number; cantidad: number }>
+  // ✅ NUEVAS PROPIEDADES PARA TENDENCIA
+  totalAnterior: number
+  variacion: number
+  textoVariacion: string
+  periodoComparativa: string
 }
 
 const DEFAULT_DATA: DashboardData = {
@@ -28,7 +34,12 @@ const DEFAULT_DATA: DashboardData = {
   ticketPromedio: 0,
   diasConVentas: 1,
   porTipo: { delivery: 0, retiro: 0, doblefila: 0, mesa: 0, mostrador: 0 },
-  productosMasVendidos: []
+  productosMasVendidos: [],
+  // ✅ NUEVAS PROPIEDADES CON VALORES POR DEFECTO
+  totalAnterior: 0,
+  variacion: 0,
+  textoVariacion: "Sin datos",
+  periodoComparativa: "vs anterior"
 }
 
 export default function DashboardPage() {
@@ -36,6 +47,47 @@ export default function DashboardPage() {
   const [data, setData] = useState<DashboardData>(DEFAULT_DATA)
   const [loading, setLoading] = useState(true)
   const [periodo, setPeriodo] = useState<"hoy" | "semana" | "mes">("mes")
+  const [evolucion, setEvolucion] = useState<any[]>([])
+  const [loadingEvolucion, setLoadingEvolucion] = useState(true)
+  const [periodoEvolucion, setPeriodoEvolucion] = useState<"dia" | "semana" | "mes">("dia")
+  
+
+  // Función para detectar si una fecha es domingo
+  const esDomingo = (fechaStr: string) => {
+    if (!fechaStr.includes("-")) return false;
+    const partes = fechaStr.split("-");
+    const fecha = new Date(parseInt(partes[0]), parseInt(partes[1]) - 1, parseInt(partes[2]));
+    return fecha.getDay() === 0; // 0 = Domingo
+  }
+
+     useEffect(() => {
+     cargarEvolucion()
+   }, [periodoEvolucion])
+
+   async function cargarEvolucion() {
+     setLoadingEvolucion(true)
+     try {
+       const dias = periodoEvolucion === "dia" ? 30 : periodoEvolucion === "semana" ? 84 : 365
+       const res = await fetch(`/api/admin/evolucion?periodo=${periodoEvolucion}&dias=${dias}`)
+       const json = await res.json()
+       
+      type PuntoGrafico = { nombre: string; total: number }
+      
+      const datosGrafico = json.labels
+        .map((label: string, idx: number): PuntoGrafico => ({
+          nombre: label,
+          total: json.valores[idx] || 0
+        }))
+        .filter((item: PuntoGrafico) => !item.nombre.includes("NaN"))
+        .sort((a: PuntoGrafico, b: PuntoGrafico) => a.nombre.localeCompare(b.nombre))  
+      setEvolucion(datosGrafico)
+
+     } catch (e) {
+       console.error("Error cargando evolución:", e)
+     } finally {
+       setLoadingEvolucion(false)
+     }
+   }
 
   useEffect(() => {
     cargarDashboard()
@@ -253,6 +305,95 @@ export default function DashboardPage() {
                 })}
               </div>
             </div>
+          </div>
+        )}
+      </div>
+      {/* 📈 GRÁFICO DE EVOLUCIÓN DE VENTAS */}
+      <div className="rounded-3xl bg-[#111] p-5 ring-1 ring-[#333] mt-6">
+        <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between mb-4 gap-3">
+          <h3 className="text-sm font-bold uppercase tracking-wide text-gray-400 flex items-center gap-2">
+            📈 Evolución de Facturación
+          </h3>
+          <div className="flex gap-1 rounded-xl bg-[#0a0a0a] p-1">
+            {(["dia", "semana", "mes"] as const).map((p) => (
+              <button
+                key={p}
+                onClick={() => setPeriodoEvolucion(p)}
+                className={`rounded-lg px-3 py-1 text-xs font-bold capitalize transition-all ${
+                  periodoEvolucion === p ? "bg-[#ff751f] text-black" : "text-gray-400 hover:text-white"
+                }`}
+              >
+                {p === "dia" ? "Diaria" : p === "semana" ? "Semanal" : "Mensual"}
+              </button>
+            ))}
+          </div>
+        </div>
+        
+        {loadingEvolucion ? (
+          <div className="h-64 flex items-center justify-center text-gray-500 animate-pulse">
+            Cargando histórico...
+          </div>
+        ) : evolucion.length > 0 ? (
+          <div className="h-64 w-full">
+            <ResponsiveContainer width="100%" height="100%">
+              <LineChart 
+                data={evolucion} 
+                margin={{ top: 5, right: 20, left: 10, bottom: 5 }}
+              >
+                <CartesianGrid strokeDasharray="3 3" stroke="#333" vertical={false} />
+                
+                {/* ✅ Líneas verticales suaves en domingos (solo en vista diaria) */}
+                {periodoEvolucion === "dia" && evolucion.map((punto, idx) => 
+                  esDomingo(punto.nombre) ? (
+                    <ReferenceLine 
+                      key={idx} 
+                      x={punto.nombre} 
+                      stroke="#ff751f" 
+                      strokeOpacity={0.3}
+                      strokeDasharray="3 3"
+                    />
+                  ) : null
+                )}
+
+                <XAxis 
+                  dataKey="nombre" 
+                  stroke="#666" 
+                  tick={{ fill: '#666', fontSize: 10 }}
+                  interval={periodoEvolucion === "dia" ? 6 : "preserveStartEnd"}
+                  angle={-45}
+                  textAnchor="end"
+                  height={60}
+                />
+                <YAxis 
+                  stroke="#666" 
+                  tick={{ fill: '#666', fontSize: 11 }}
+                  tickFormatter={(value) => `$${(value / 1000).toFixed(0)}k`}
+                  width={60}
+                />
+                <Tooltip 
+                  contentStyle={{ 
+                    backgroundColor: '#1a1a1a', 
+                    border: '1px solid #333', 
+                    borderRadius: '8px', 
+                    color: '#fff' 
+                  }}
+                  formatter={(value: any) => [formatPrice(Number(value)), "Facturado"]}
+                  labelStyle={{ color: '#ff751f', fontWeight: 'bold' }}
+                />
+                <Line 
+                  type="monotone" 
+                  dataKey="total" 
+                  stroke="#ff751f" 
+                  strokeWidth={3}
+                  dot={{ fill: '#0a0a0a', stroke: '#ff751f', strokeWidth: 2, r: 4 }}
+                  activeDot={{ r: 6, fill: '#ff751f' }}
+                />
+              </LineChart>
+            </ResponsiveContainer>
+          </div>
+        ) : (
+          <div className="h-64 flex items-center justify-center text-gray-500 text-sm">
+            No hay datos suficientes para este período
           </div>
         )}
       </div>
