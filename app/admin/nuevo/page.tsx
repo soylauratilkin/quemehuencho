@@ -66,6 +66,9 @@ export default function NuevoPedidoPage() {
   const itemCount = cart.reduce((acc, i) => acc + i.quantity, 0)
 
 async function confirmarPedido(sinModal = false) {
+  // ✅ 1. BLOQUEO INMEDIATO: Si ya está enviando, ignorar cualquier click extra
+  if (isSending) return;
+
   if (cart.length === 0) {
     alert("Agregá al menos un producto")
     return
@@ -77,7 +80,9 @@ async function confirmarPedido(sinModal = false) {
     return
   }
 
+  // ✅ 2. Ahora sí, activamos el bloqueo para los próximos clicks
   setIsSending(true)
+  
   const orderId = `QMH-${Date.now()}`
   const detalle = cart.map((i) => `${i.quantity}x ${i.name}`).join(" | ")
 
@@ -97,28 +102,31 @@ async function confirmarPedido(sinModal = false) {
     })
     
     const result = await response.json()
+    
     if (result.success) {
       setSuccess(true)
       setCart([])
-      setUbicacion("Mostrador") // ← ¡RESET AUTOMÁTICO A MOSTRADOR!
+      setUbicacion("Mostrador") 
       
       setTimeout(() => {
         setSuccess(false)
-        // Si hay router disponible, redirigir
         if (typeof window !== "undefined") {
           window.location.href = "/admin/pedidos"
         }
       }, 1500)
+    } else {
+      // ✅ 3. Manejar errores que vengan del servidor (ej. si implementamos validación de duplicados)
+      alert(result.error || "No se pudo crear el pedido")
     }
   } catch (e) {
     console.error(e)
     alert("Error de conexión")
   } finally {
+    // ✅ 4. Siempre liberar el bloqueo, haya éxito o error
     setIsSending(false)
     setMostrarConfirmacion(false)
   }
 }
-
   return (
     <div>
       <div className="mb-6 flex items-center justify-between">
@@ -236,6 +244,7 @@ async function confirmarPedido(sinModal = false) {
         isOpen={mostrarConfirmacion}
         onClose={() => setMostrarConfirmacion(false)}
         onConfirm={() => confirmarPedido(true)}
+        isSending={isSending} // ✅ ¡Agregá esta línea!
         items={cart.map(i => ({ name: i.name, quantity: i.quantity, price: i.price }))}
         total={total}
         ubicacion={ubicacion}

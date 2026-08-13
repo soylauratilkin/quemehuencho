@@ -13,6 +13,7 @@ interface ConfirmacionModalProps {
   isOpen: boolean
   onClose: () => void
   onConfirm: () => void
+  isSending: boolean // ✅ Agregá esto
   items: PedidoItem[]
   total: number
   ubicacion: string
@@ -24,6 +25,7 @@ export default function ConfirmacionModal({
   isOpen,
   onClose,
   onConfirm,
+  isSending,
   items,
   total,
   ubicacion,
@@ -82,9 +84,23 @@ export default function ConfirmacionModal({
           </button>
           <button
             onClick={onConfirm}
-            className="flex-1 flex items-center justify-center gap-2 rounded-full bg-[#ff751f] py-3 text-sm font-bold text-black hover:bg-[#ff8a3d] transition"
+            disabled={isSending}
+            className={`flex-1 flex items-center justify-center gap-2 rounded-full py-3 text-sm font-bold transition ${
+              isSending 
+                ? "bg-gray-400 text-gray-600 cursor-not-allowed" 
+                : "bg-[#ff751f] text-black hover:bg-[#ff8a3d]"
+            }`}
           >
-            <Check className="size-4" /> Confirmar Pedido
+            {isSending ? (
+              <>
+                <span className="inline-block size-4 animate-spin rounded-full border-2 border-black border-t-transparent"></span>
+                Procesando...
+              </>
+            ) : (
+              <>
+                <Check className="size-4" /> Confirmar Pedido
+              </>
+            )}
           </button>
         </div>
 
