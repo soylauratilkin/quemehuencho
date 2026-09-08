@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from "react"
 import { ArrowLeft, LocateFixed, MapPin, Loader2, Check, Navigation, Store, Car } from "lucide-react"
-import { formatPrice, calcularPrecioEnvio, fetchConfig, DEFAULT_CONFIG } from "@/lib/menu-data"
+import { formatPrice, calcularPrecioEnvio, fetchConfig, DEFAULT_CONFIG, fetchPreciosEnvio, type RangoEnvio } from "@/lib/menu-data"
 import { useStore } from "./store"
 
 const WEBHOOK_URL = "/api/order";
@@ -26,11 +26,15 @@ export function CheckoutScreen() {
   const [deliveryFee, setDeliveryFee] = useState(orderDetails?.deliveryFee || 0)
   const [error, setError] = useState("")
   const [config, setConfig] = useState(DEFAULT_CONFIG)
+  const [rangosEnvio, setRangosEnvio] = useState<RangoEnvio[]>([])
   const [foundAddress, setFoundAddress] = useState("")
   const [addressModified, setAddressModified] = useState(false)
   const [isSending, setIsSending] = useState(false)
 
-  useEffect(() => { fetchConfig().then(setConfig) }, [])
+  useEffect(() => { 
+    fetchConfig().then(setConfig)
+    fetchPreciosEnvio().then(setRangosEnvio)
+  }, [])
 
   useEffect(() => {
     if (addressModified && deliveryFee > 0 && deliveryMode === 'delivery') {
@@ -69,7 +73,7 @@ export function CheckoutScreen() {
     const distancia = await calcularDistanciaReal(address)
     if (distancia !== null) {
       setDistanceKm(distancia); setAddressModified(false)
-      const fee = calcularPrecioEnvio(distancia)
+      const fee = calcularPrecioEnvio(distancia, rangosEnvio)
       if (fee) setDeliveryFee(fee)
       else setError(`Estás a ${distancia.toFixed(1)} km, fuera de nuestra zona (máx 10 km).`)
     }
