@@ -24,10 +24,12 @@ export const formatPrice = (price: number) => {
     maximumFractionDigits: 0,
   }).format(price).replace(/\s/g, "") // Elimina espacios
 }
+export type RangoEnvio = { km_min: number; km_max: number; precio: number };
 
 // URLs de tus Google Sheets publicadas como CSV
 export const MENU_CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vSIZsfI1fWq7zCV3Vc_u2v5A-Tgk_XxYo5P0EqjzLfC1QTcORVdkvanwuYiXxM2dQuUjB4uv_qM4GfW/pub?gid=0&single=true&output=csv";
 export const CONFIG_CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vSIZsfI1fWq7zCV3Vc_u2v5A-Tgk_XxYo5P0EqjzLfC1QTcORVdkvanwuYiXxM2dQuUjB4uv_qM4GfW/pub?gid=1021721216&single=true&output=csv"; // Pegá la URL de la hoja Config
+export const PRECIOS_ENVIO_CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vSIZsfI1fWq7zCV3Vc_u2v5A-Tgk_XxYo5P0EqjzLfC1QTcORVdkvanwuYiXxM2dQuUjB4uv_qM4GfW/pub?gid=1196570129&single=true&output=csv";
 
 // Configuración por defecto (fallback)
 export const DEFAULT_CONFIG = {
@@ -45,23 +47,50 @@ export const DEFAULT_CONFIG = {
 };
 
 export const PRECIOS_ENVIO = [
-  { km_min: 0, km_max: 1.6, precio: 4000 },
-  { km_min: 1.7, km_max: 1.9, precio: 4200 },
-  { km_min: 2, km_max: 2.4, precio: 4400 },
-  { km_min: 2.5, km_max: 2.9, precio: 4600 },
-  { km_min: 3, km_max: 3.5, precio: 4850 },
-  { km_min: 3.6, km_max: 4, precio: 5100 },
-  { km_min: 4.1, km_max: 4.4, precio: 5350 },
-  { km_min: 4.5, km_max: 4.9, precio: 5600 },
-  { km_min: 5, km_max: 5.5, precio: 5800 },
-  { km_min: 5.6, km_max: 6, precio: 6050 },
-  { km_min: 6.1, km_max: 10, precio: 6300 },
+  { km_min: 0, km_max: 2.9, precio: 5000 },
+  { km_min: 3, km_max: 4, precio: 5600 },
+  { km_min: 4.1, km_max: 5.1, precio: 6100 },
+  { km_min: 5.2, km_max: 6.2, precio: 6600 },
+  { km_min: 6.3, km_max: 10, precio: 6700 },
 ];
 
-export function calcularPrecioEnvio(distanciaKm: number): number | null {
-  const rango = PRECIOS_ENVIO.find(
-    (r) => distanciaKm >= r.km_min && distanciaKm <= r.km_max
-  );
+
+// 3. Función que lee los precios directamente desde tu Google Sheet
+export async function fetchPreciosEnvio(): Promise<RangoEnvio[]> {
+  if (!PRECIOS_ENVIO_CSV_URL || PRECIOS_ENVIO_CSV_URL.includes("PEGAR_AQUI")) {
+    return PRECIOS_ENVIO_FALLBACK;
+  }
+  try {
+    // Agregamos un timestamp (?t=...) para romper la caché del navegador y que siempre traiga lo último
+    const response = await fetch(`${PRECIOS_ENVIO_CSV_URL}&t=${Date.now()}`);
+    const text = await response.text();
+    const lines = text.split("\n").filter((line) => line.trim() !== "");
+    const rangos: RangoEnvio[] = [];
+    
+    // Empezamos en i=1 para saltar la fila de títulos (encabezados)
+    for (let i = 1; i < lines.length; i++) {
+      const values = lines[i].split(",");
+      if (values.length >= 3) {
+        // Reemplazamos coma por punto por si el Excel usa formato decimal latino
+        const km_min = parseFloat(values[0]?.trim().replace(",", ".")) || 0;
+        const km_max = parseFloat(values[1]?.trim().replace(",", ".")) || 0;
+        // Eliminamos cualquier carácter que no sea número (puntos, espacios, signos $)
+        const precioStr = values[2]?.trim().replace(/\D/g, "") || "0";
+        const precio = parseInt(precioStr, 10) || 0;
+        
+        rangos.push({ km_min, km_max, precio });
+      }
+    }
+    return rangos.length > 0 ? rangos : PRECIOS_ENVIO_FALLBACK;
+  } catch (error) {
+    console.error("Error fetching precios envio:", error);
+    return PRECIOS_ENVIO_FALLBACK;
+  }
+}
+
+// 4. Función de cálculo actualizada para recibir los rangos dinámicos
+export function calcularPrecioEnvio(distanciaKm: number, rangos: RangoEnvio[]): number | null {
+  const rango = rangos.find((r) => distanciaKm >= r.km_min && distanciaKm <= r.km_max);
   return rango ? rango.precio : null;
 }
 
