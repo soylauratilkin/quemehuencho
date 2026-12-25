@@ -100,11 +100,11 @@ const handleConfirmarPedidoMesa = async () => {
 
       {items.length === 0 ? (
         <div className="flex flex-1 flex-col items-center justify-center gap-4 px-8 text-center">
-          <div className="flex size-20 items-center justify-center rounded-full bg-[#1a1a1a] text-[#ff751f]">
+          <div className="flex size-20 items-center justify-center rounded-full bg-[#1a1a1a] text-[primary]">
             <ShoppingBag className="size-9" />
           </div>
           <p className="text-pretty text-lg font-bold text-white">Tu carrito está vacío</p>
-          <button onClick={() => setScreen("home")} className="mt-2 h-12 rounded-full bg-[#ff751f] px-6 font-bold text-black">
+          <button onClick={() => setScreen("home")} className="mt-2 h-12 rounded-full bg-[primary] px-6 font-bold text-black">
             Ver el menú
           </button>
         </div>
@@ -122,7 +122,7 @@ const handleConfirmarPedidoMesa = async () => {
                       {item.image ? (
                         <img src={item.image} alt={item.name} className="h-full w-full object-cover" />
                       ) : (
-                        Icon ? <Icon className="size-7 text-[#ff751f]" /> : <ShoppingBag className="size-7 text-[#ff751f]" />
+                        Icon ? <Icon className="size-7 text-[primary]" /> : <ShoppingBag className="size-7 text-[primary]" />
                       )}
                     </div>
                     <div className="flex flex-1 flex-col">
@@ -139,7 +139,7 @@ const handleConfirmarPedidoMesa = async () => {
                             <Minus className="size-4" />
                           </button>
                           <span className="w-5 text-center font-bold tabular-nums text-white">{item.quantity}</span>
-                          <button onClick={() => increment(item.lineId)} className="flex size-8 items-center justify-center rounded-full bg-[#ff751f] text-black">
+                          <button onClick={() => increment(item.lineId)} className="flex size-8 items-center justify-center rounded-full bg-[primary] text-black">
                             <Plus className="size-4" />
                           </button>
                         </div>
@@ -153,7 +153,7 @@ const handleConfirmarPedidoMesa = async () => {
 
             {/* RESUMEN: OCULTO PARA MESAS */}
             {!esMesa && (
-              <div className="mt-6 space-y-2 rounded-3xl bg-[#ff751f] p-4 shadow-lg ring-2 ring-[#ff751f]">
+              <div className="mt-6 space-y-2 rounded-3xl bg-[primary] p-4 shadow-lg ring-2 ring-[primary]">
                 <Row label="Subtotal" value={formatPrice(subtotal)} />
                 <Row label="Envío" value="A calcular en el siguiente paso" isText />
                 <div className="my-1 border-t border-dashed border-black/30" />
@@ -163,11 +163,11 @@ const handleConfirmarPedidoMesa = async () => {
           </div>
 
           {/* BOTÓN DE ACCIÓN */}
-          <div className="fixed inset-x-0 bottom-0 z-50 mx-auto max-w-md border-t-2 border-[#ff751f] bg-[#ff751f] px-4 py-4 shadow-2xl">
+          <div className="fixed inset-x-0 bottom-0 z-50 mx-auto max-w-md border-t-2 border-[primary] bg-[primary] px-4 py-4 shadow-2xl">
             <button
               onClick={esMesa ? handleConfirmarPedidoMesa : () => setScreen("checkout")}
               disabled={enviando}
-              className="flex h-14 w-full items-center justify-between rounded-full bg-black px-6 font-bold text-[#ff751f] transition-transform active:scale-[0.98] disabled:opacity-50"
+              className="flex h-14 w-full items-center justify-between rounded-full bg-black px-6 font-bold text-[primary] transition-transform active:scale-[0.98] disabled:opacity-50"
             >
               <span>{enviando ? "Enviando..." : (esMesa ? "Confirmar Pedido" : "Continuar")}</span>
               <span className="tabular-nums">{formatPrice(total)}</span>
