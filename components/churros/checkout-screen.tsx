@@ -216,7 +216,7 @@ export function CheckoutScreen() {
             <button 
               onClick={() => setDeliveryMode('delivery')} 
               className={`flex w-full items-center gap-3 rounded-2xl border-2 px-4 py-4 text-left transition-all ${
-                deliveryMode === 'delivery' ? "border-[#ff751f] bg-[#ff751f] text-black" : "border-[#333] bg-[#111] text-gray-300"
+                deliveryMode === 'delivery' ? "border-[primary] bg-[primary] text-black" : "border-[#333] bg-[#111] text-gray-300"
               }`}
             >
               <Navigation className="size-5" strokeWidth={2.5} />
@@ -230,7 +230,7 @@ export function CheckoutScreen() {
             <button 
               onClick={() => { setDeliveryMode('retiro'); setDeliveryFee(0); setDistanceKm(0); setError(""); }} 
               className={`flex w-full items-center gap-3 rounded-2xl border-2 px-4 py-4 text-left transition-all ${
-                deliveryMode === 'retiro' ? "border-[#ff751f] bg-[#ff751f] text-black" : "border-[#333] bg-[#111] text-gray-300"
+                deliveryMode === 'retiro' ? "border-[primary] bg-[primary] text-black" : "border-[#333] bg-[#111] text-gray-300"
               }`}
             >
               <Store className="size-5" strokeWidth={2.5} />
@@ -296,8 +296,8 @@ export function CheckoutScreen() {
                   value={address} 
                   onChange={(e) => { setAddress(e.target.value); setAddressModified(true); }} 
                   placeholder="Calle y número (ej: Gales 2233)" 
-                  className={`h-20 flex-1 rounded-2xl bg-[#1a1a1a] px-4 text-sm font-medium text-white outline-none ring-1 focus:ring-2 focus:ring-[#ff751f] transition-all ${
-                    address.length === 0 && !deliveryFee ? "input-needs-attention ring-[#ff751f]" : "ring-[#333]"
+                  className={`h-20 flex-1 rounded-2xl bg-[#1a1a1a] px-4 text-sm font-medium text-white outline-none ring-1 focus:ring-2 focus:ring-[primary] transition-all ${
+                    address.length === 0 && !deliveryFee ? "input-needs-attention ring-[primary]" : "ring-[#333]"
                   }`} 
                 />
                 <button 
@@ -305,7 +305,7 @@ export function CheckoutScreen() {
                   onClick={obtenerUbicacionActual} 
                   disabled={geoLoading}
                   className={`h-20 w-20 shrink-0 rounded-2xl text-black font-bold flex flex-col items-center justify-center gap-1 transition-all py-2 ${
-                    address.length === 0 && !deliveryFee ? "bg-[#ff751f] hover:bg-[#e66a1c] button-needs-attention" : "bg-[#ff751f] hover:bg-[#e66a1c] disabled:bg-gray-600"
+                    address.length === 0 && !deliveryFee ? "bg-[primary] hover:bg-[#e66a1c] button-needs-attention" : "bg-[primary] hover:bg-[#e66a1c] disabled:bg-gray-600"
                   }`}
                 >
                   {geoLoading ? (
@@ -321,18 +321,18 @@ export function CheckoutScreen() {
                 disabled={isCalculating || address.length === 0}
                 className={`flex h-11 w-full items-center justify-center gap-2 rounded-2xl border text-sm font-bold transition-all ${
                   address.length > 0 && !deliveryFee && !isCalculating
-                    ? "border-[#ff751f] bg-[#ff751f]/20 text-[#ff751f] button-needs-attention"
-                    : "border-[#ff751f]/30 bg-[#ff751f]/10 text-[#ff751f] disabled:opacity-50"
+                    ? "border-[primary] bg-[primary]/20 text-[primary] button-needs-attention"
+                    : "border-[primary]/30 bg-[primary]/10 text-[primary] disabled:opacity-50"
                 }`}
               >
                 <LocateFixed className="size-4" />{isCalculating ? "Calculando..." : "Calcular envío"}
               </button>
               
-              {foundAddress && !error && <div className="flex items-start gap-2 rounded-2xl bg-[#ff751f]/10 p-3 text-xs"><MapPin className="size-4 shrink-0 text-[#ff751f] mt-0.5" /><span className="text-[#ff751f]"><strong>Encontramos:</strong> {foundAddress}</span></div>}
+              {foundAddress && !error && <div className="flex items-start gap-2 rounded-2xl bg-[primary]/10 p-3 text-xs"><MapPin className="size-4 shrink-0 text-[primary] mt-0.5" /><span className="text-[primary]"><strong>Encontramos:</strong> {foundAddress}</span></div>}
               {error && <p className="text-xs font-semibold text-red-500">{error}</p>}
               
               {deliveryFee > 0 && !error && (
-                <div className="flex items-center justify-between rounded-2xl bg-[#ff751f] p-4 text-black shadow-lg">
+                <div className="flex items-center justify-between rounded-2xl bg-[primary] p-4 text-black shadow-lg">
                   <span className="text-sm font-bold">Envío ({distanceKm.toFixed(1)} km)</span>
                   <span className="text-base font-extrabold">{formatPrice(deliveryFee)}</span>
                 </div>
@@ -352,14 +352,14 @@ export function CheckoutScreen() {
               placeholder="Ej: 2804123456 (10 dígitos)" 
               className={`h-12 w-full rounded-2xl px-4 text-sm font-medium outline-none ring-1 focus:ring-2 transition-all ${
                 !isPhoneValid ? "bg-red-900/20 text-red-400 ring-red-500" 
-                : (deliveryMode === 'delivery' && deliveryFee > 0 && !isPhoneValid) ? "bg-[#111] text-white input-needs-attention ring-[#ff751f] focus:ring-[#ff751f]"
-                : "bg-[#111] text-white ring-[#333] focus:ring-[#ff751f]"
+                : (deliveryMode === 'delivery' && deliveryFee > 0 && !isPhoneValid) ? "bg-[#111] text-white input-needs-attention ring-[primary] focus:ring-[primary]"
+                : "bg-[#111] text-white ring-[#333] focus:ring-[primary]"
               }`} 
             />
             {isPhoneValid && <Check className="absolute right-4 top-3.5 size-5 text-green-500" />}
           </div>
           {!isPhoneValid && (
-            <p className={`mt-2 text-xs font-medium flex items-center gap-1 ${deliveryMode === 'delivery' && deliveryFee > 0 ? "text-[#ff751f]" : "text-red-400"}`}>
+            <p className={`mt-2 text-xs font-medium flex items-center gap-1 ${deliveryMode === 'delivery' && deliveryFee > 0 ? "text-[primary]" : "text-red-400"}`}>
               <span>⚠️</span>
               {phone.length === 0 ? "Ingresa tu teléfono para habilitar el botón de confirmar" : `Faltan ${10 - phone.length} dígito${10 - phone.length === 1 ? "" : "s"} (mínimo 10)`}
             </p>
@@ -379,13 +379,13 @@ export function CheckoutScreen() {
             onChange={(e) => setNotes(e.target.value)} 
             rows={2} 
             placeholder={deliveryMode === 'doblefila' ? "Ej: Soy el auto rojo" : "Ej: tocar timbre, sin azúcar"} 
-            className="w-full resize-none rounded-2xl bg-[#111] p-4 text-sm font-medium text-white shadow-sm outline-none ring-1 ring-[#333] focus:ring-2 focus:ring-[#ff751f]" 
+            className="w-full resize-none rounded-2xl bg-[#111] p-4 text-sm font-medium text-white shadow-sm outline-none ring-1 ring-[#333] focus:ring-2 focus:ring-[primary]" 
           />
         </section>
       </div>
 
       {/* BOTÓN DE CONFIRMACIÓN */}
-      <div className="fixed inset-x-0 bottom-0 z-50 mx-auto max-w-md border-t-2 border-[#ff751f] bg-[#ff751f] px-4 py-4 shadow-2xl">
+      <div className="fixed inset-x-0 bottom-0 z-50 mx-auto max-w-md border-t-2 border-[primary] bg-[primary] px-4 py-4 shadow-2xl">
         <div className="mb-2 flex items-center justify-between text-sm">
           <span className="text-black/80 font-semibold">Total a pagar</span>
           <span className="text-lg font-extrabold tabular-nums text-black">{formatPrice(total)}</span>
@@ -393,7 +393,7 @@ export function CheckoutScreen() {
         <button
           onClick={handlePlaceOrder}
           disabled={isSending || !isPhoneValid || (deliveryMode === 'delivery' && (!deliveryFee || !!error))}
-          className={`flex h-14 w-full items-center justify-center rounded-full bg-black text-base font-bold text-[#ff751f] transition-transform active:scale-[0.98] ${
+          className={`flex h-14 w-full items-center justify-center rounded-full bg-black text-base font-bold text-[primary] transition-transform active:scale-[0.98] ${
             !isSending && isPhoneValid && (deliveryMode !== 'delivery' || (deliveryFee && !error))
               ? "btn-ready hover:scale-[1.02]" 
               : "disabled:opacity-50 disabled:cursor-not-allowed"
@@ -405,3 +405,4 @@ export function CheckoutScreen() {
     </div>
   )
 }
+
