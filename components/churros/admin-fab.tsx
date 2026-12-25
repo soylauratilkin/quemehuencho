@@ -28,7 +28,7 @@ export function AdminFab() {
   return (
     <button
       onClick={() => router.push("/admin/pedidos")}
-      className="fixed bottom-24 right-4 z-50 flex size-12 items-center justify-center rounded-full bg-[#ff751f] text-black shadow-2xl ring-2 ring-[#ff751f]/50 transition-transform active:scale-95 md:hidden"
+      className="fixed bottom-24 right-4 z-50 flex size-12 items-center justify-center rounded-full bg-[primary] text-black shadow-2xl ring-2 ring-[primary]/50 transition-transform active:scale-95 md:hidden"
       aria-label="Volver al Admin"
     >
       <Lock className="size-5" />
