@@ -47,7 +47,7 @@ function InstallPwaButton() {
 function GoogleReviewButton() {
   return (
     <a
-      href="https://search.google.com/local/writereview?placeid=ChIJXXXXXXXXXXXXXXXXXXXXXXX"
+      href="https://g.page/r/CfcR56QstI-eEBM/review"
       target="_blank"
       rel="noopener noreferrer"
       className="fixed bottom-24 left-4 z-40 flex items-center gap-2 rounded-full bg-[#111] border border-primary/30 px-4 py-3 text-sm font-bold text-primary shadow-lg transition-transform active:scale-95 hover:bg-[#1a1a1a]"
