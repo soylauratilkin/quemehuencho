@@ -89,7 +89,7 @@ export function HomeScreen() {
     <div className="min-h-dvh pb-32 bg-[#0a0a0a]">
       
       {/* HEADER COMPACTO */}
-      <header className="sticky top-0 z-30 border-b border-[#222] bg-[#0a0a0a]/95 backdrop-blur-md px-4 py-3">
+      <header className="border-b border-[#222] bg-[#0a0a0a] px-4 py-3">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-3">
             <img 
@@ -199,7 +199,7 @@ export function HomeScreen() {
       </section>
 
       {/* CATEGORÍAS STICKY */}
-      <section className="sticky top-[60px] z-20 bg-[#0a0a0a]/95 backdrop-blur-md border-b border-[#222] px-4 py-4">
+      <section className="sticky top-0 z-30 bg-[#0a0a0a]/95 backdrop-blur-md border-b border-[#222] px-4 py-4">
         <CategorySelector
           selectedCategory={selectedCategory}
           onCategoryChange={setSelectedCategory}
