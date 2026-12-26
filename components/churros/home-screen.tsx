@@ -190,7 +190,7 @@ export function HomeScreen() {
             className="flex size-12 items-center justify-center rounded-full bg-primary text-black shadow-lg transition-transform hover:scale-110 active:scale-95"
             aria-label="Dejanos tu opinión"
           >
-            <Star className="size-6 fill-black" />
+            <Star className="size-6 " />
           </a>
 
           {/* NUEVO: Botón de instalar app (solo aparece si es instalable) */}
