@@ -33,27 +33,12 @@ function InstallPwaButton() {
   if (!showInstall) return null
 
   return (
-    <button
-      onClick={handleInstall}
-      className="fixed bottom-24 right-4 z-40 flex items-center gap-2 rounded-full bg-primary px-4 py-3 text-sm font-bold text-black shadow-lg transition-transform active:scale-95 animate-bounce"
-    >
-      <Download className="size-4" />
-      Instalá la app
-    </button>
-  )
-}
-
-// Botón de reseñas en Google
-function GoogleReviewButton() {
-  return (
     <a
-      href="https://g.page/r/CfcR56QstI-eEBM/review"
-      target="_blank"
-      rel="noopener noreferrer"
-      className="fixed bottom-24 left-4 z-40 flex items-center gap-2 rounded-full bg-[#111] border border-primary/30 px-4 py-3 text-sm font-bold text-primary shadow-lg transition-transform active:scale-95 hover:bg-[#1a1a1a]"
+      onClick={handleInstall}
+      className="flex size-12 items-center justify-center rounded-full bg-primary text-black shadow-lg transition-transform hover:scale-110 active:scale-95"
+      aria-label="Instalar app"
     >
-      <Star className="size-4 fill-primary" />
-      Dejanos tu opinión
+      <Download className="size-6" />
     </a>
   )
 }
@@ -156,8 +141,8 @@ export function HomeScreen() {
           Puerto Madryn - Argentina
         </p>
         
-        {/* ICONOS DE CONTACTO */}
-        <div className="flex items-center gap-4 mt-6">
+        {/* ICONOS DE CONTACTO + INSTALAR + RESEÑAS */}
+        <div className="flex flex-wrap items-center justify-center gap-4 mt-6">
           <a 
             href="https://wa.me/5492804007296" 
             target="_blank" 
@@ -183,7 +168,7 @@ export function HomeScreen() {
               <line x1="17.5" y1="6.5" x2="17.51" y2="6.5"></line>
             </svg>
           </a>
-          
+
           <a 
             href="https://maps.google.com/?q=Roque+Sáenz+Peña+212+Puerto+Madryn" 
             target="_blank" 
@@ -196,6 +181,20 @@ export function HomeScreen() {
               <circle cx="12" cy="10" r="3"></circle>
             </svg>
           </a>
+
+          {/* NUEVO: Botón de reseñas en Google */}
+          <a 
+            href="https://g.page/r/CfcR56QstI-eEBM/review" 
+            target="_blank" 
+            rel="noopener noreferrer"
+            className="flex size-12 items-center justify-center rounded-full bg-primary text-black shadow-lg transition-transform hover:scale-110 active:scale-95"
+            aria-label="Dejanos tu opinión"
+          >
+            <Star className="size-6 fill-black" />
+          </a>
+
+          {/* NUEVO: Botón de instalar app (solo aparece si es instalable) */}
+          <InstallPwaButton />
         </div>
       </section>
 
@@ -234,11 +233,7 @@ export function HomeScreen() {
         )}
       </section>
 
-      {/* BOTONES FLOTANTES */}
-      <InstallPwaButton />
-      <GoogleReviewButton />
-
-      {/* MODAL ELEGANTE PARA PRODUCTOS DE LOCAL */}
+      {/* MODAL PARA PRODUCTOS DE LOCAL */}
       {mostrarMensajeLocal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4 backdrop-blur-sm animate-in fade-in duration-200">
           <div className="w-full max-w-sm rounded-2xl bg-[#111] p-6 ring-1 ring-primary shadow-2xl text-center">
