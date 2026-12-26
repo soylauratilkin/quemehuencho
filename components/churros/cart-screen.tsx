@@ -8,7 +8,6 @@ import { useStore } from "./store"
 
 const WEBHOOK_URL = "/api/order";
 
-// Componente Row para el resumen
 function Row({ label, value, isText, strong }: { label: string; value: string; isText?: boolean; strong?: boolean }) {
   return (
     <div className="flex justify-between text-sm">
@@ -21,7 +20,6 @@ function Row({ label, value, isText, strong }: { label: string; value: string; i
 }
 
 export function CartScreen() {
-  // Agregamos clearCart o placeOrder según lo que tengas en tu store
   const { items, increment, decrement, removeItem, setScreen, clearCart, placeOrder } = useStore()
   
   const esMesa = typeof window !== "undefined" && new URLSearchParams(window.location.search).get("mesa") !== null
@@ -37,50 +35,49 @@ export function CartScreen() {
 
   const total = subtotal
 
-  // 🚀 FUNCIÓN PARA ENVIAR PEDIDO DE MESA DIRECTAMENTE
-const handleConfirmarPedidoMesa = async () => {
-  setEnviando(true)
-  const orderId = "QMH-" + Date.now()
-  
-  try {
-    const response = await fetch(WEBHOOK_URL, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        id: orderId,
-        phone: "LOCAL", 
-        address: `Mesa ${numeroMesa}`, // El script usará esto para 'Direccion' y 'Ubicacion'
-        total: Math.round(total),
-        items: items, // El script armará el 'Detalle' con esto automáticamente
-        notes: `Pedido desde Mesa ${numeroMesa}`,
-        type: "Mesa", // El script detectará esto para poner 'Ubicacion' = 'Mesa X'
-        origen: "mesa", // CLAVE para el color violeta en admin
-        distanceKm: 0,
-        deliveryFee: 0
+  const handleConfirmarPedidoMesa = async () => {
+    setEnviando(true)
+    const orderId = "QMH-" + Date.now()
+    
+    try {
+      const response = await fetch(WEBHOOK_URL, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          id: orderId,
+          phone: "LOCAL", 
+          address: `Mesa ${numeroMesa}`,
+          total: Math.round(total),
+          items: items,
+          notes: `Pedido desde Mesa ${numeroMesa}`,
+          type: "Mesa",
+          origen: "mesa",
+          distanceKm: 0,
+          deliveryFee: 0
+        })
       })
-    })
-    
-    const result = await response.json()
-    if (!result.success) throw new Error(result.error || "Error desconocido")
+      
+      const result = await response.json()
+      if (!result.success) throw new Error(result.error || "Error desconocido")
 
-    const detallesMesa = {
-      address: `Mesa ${numeroMesa}`,
-      notes: `Pedido desde Mesa ${numeroMesa}`,
-      phone: "LOCAL",
-      distanceKm: 0,
-      deliveryFee: 0,
-      paymentMethod: "Efectivo"
+      const detallesMesa = {
+        address: `Mesa ${numeroMesa}`,
+        notes: `Pedido desde Mesa ${numeroMesa}`,
+        phone: "LOCAL",
+        distanceKm: 0,
+        deliveryFee: 0,
+        paymentMethod: "Efectivo"
+      }
+      
+      placeOrder(detallesMesa, orderId)
+
+    } catch (error) {
+      console.error("Error enviando pedido:", error)
+      alert("Hubo un error al enviar el pedido. Avisale a un mozo.")
+    } finally {
+      setEnviando(false)
     }
-    
-    placeOrder(detallesMesa, orderId)
-
-  } catch (error) {
-    console.error("Error enviando pedido:", error)
-    alert("Hubo un error al enviar el pedido. Avisale a un mozo.")
-  } finally {
-    setEnviando(false)
   }
-}
 
   return (
     <div className="flex min-h-dvh flex-col pb-32 bg-[#0a0a0a]">
@@ -100,11 +97,11 @@ const handleConfirmarPedidoMesa = async () => {
 
       {items.length === 0 ? (
         <div className="flex flex-1 flex-col items-center justify-center gap-4 px-8 text-center">
-          <div className="flex size-20 items-center justify-center rounded-full bg-[#1a1a1a] text-[primary]">
+          <div className="flex size-20 items-center justify-center rounded-full bg-[#1a1a1a] text-primary">
             <ShoppingBag className="size-9" />
           </div>
           <p className="text-pretty text-lg font-bold text-white">Tu carrito está vacío</p>
-          <button onClick={() => setScreen("home")} className="mt-2 h-12 rounded-full bg-[primary] px-6 font-bold text-black">
+          <button onClick={() => setScreen("home")} className="mt-2 h-12 rounded-full bg-primary px-6 font-bold text-black">
             Ver el menú
           </button>
         </div>
@@ -122,7 +119,7 @@ const handleConfirmarPedidoMesa = async () => {
                       {item.image ? (
                         <img src={item.image} alt={item.name} className="h-full w-full object-cover" />
                       ) : (
-                        Icon ? <Icon className="size-7 text-[primary]" /> : <ShoppingBag className="size-7 text-[primary]" />
+                        Icon ? <Icon className="size-7 text-primary" /> : <ShoppingBag className="size-7 text-primary" />
                       )}
                     </div>
                     <div className="flex flex-1 flex-col">
@@ -134,12 +131,12 @@ const handleConfirmarPedidoMesa = async () => {
                       </div>
                       <p className="text-xs text-gray-400">{formatPrice(Number(item.price) || 0)} c/u</p>
                       <div className="mt-auto flex items-center justify-between pt-2">
-                        <div className="flex items-center gap-2 rounded-full bg-[#1a1a1a] p-1">
-                          <button onClick={() => decrement(item.lineId)} className="flex size-8 items-center justify-center rounded-full bg-[#0a0a0a] text-white">
+                        <div className="flex items-center gap-2 rounded-full bg-primary p-1">
+                          <button onClick={() => decrement(item.lineId)} className="flex size-8 items-center justify-center rounded-full bg-black text-primary">
                             <Minus className="size-4" />
                           </button>
-                          <span className="w-5 text-center font-bold tabular-nums text-white">{item.quantity}</span>
-                          <button onClick={() => increment(item.lineId)} className="flex size-8 items-center justify-center rounded-full bg-[primary] text-black">
+                          <span className="w-5 text-center font-bold tabular-nums text-black">{item.quantity}</span>
+                          <button onClick={() => increment(item.lineId)} className="flex size-8 items-center justify-center rounded-full bg-black text-primary">
                             <Plus className="size-4" />
                           </button>
                         </div>
@@ -151,9 +148,8 @@ const handleConfirmarPedidoMesa = async () => {
               })}
             </ul>
 
-            {/* RESUMEN: OCULTO PARA MESAS */}
             {!esMesa && (
-              <div className="mt-6 space-y-2 rounded-3xl bg-[primary] p-4 shadow-lg ring-2 ring-[primary]">
+              <div className="mt-6 space-y-2 rounded-3xl bg-primary p-4 shadow-lg ring-2 ring-primary">
                 <Row label="Subtotal" value={formatPrice(subtotal)} />
                 <Row label="Envío" value="A calcular en el siguiente paso" isText />
                 <div className="my-1 border-t border-dashed border-black/30" />
@@ -163,11 +159,11 @@ const handleConfirmarPedidoMesa = async () => {
           </div>
 
           {/* BOTÓN DE ACCIÓN */}
-          <div className="fixed inset-x-0 bottom-0 z-50 mx-auto max-w-md border-t-2 border-[primary] bg-[primary] px-4 py-4 shadow-2xl">
+          <div className="fixed inset-x-0 bottom-0 z-50 mx-auto max-w-md border-t-2 border-primary bg-primary px-4 py-4 shadow-2xl">
             <button
               onClick={esMesa ? handleConfirmarPedidoMesa : () => setScreen("checkout")}
               disabled={enviando}
-              className="flex h-14 w-full items-center justify-between rounded-full bg-black px-6 font-bold text-[primary] transition-transform active:scale-[0.98] disabled:opacity-50"
+              className="flex h-14 w-full items-center justify-between rounded-full bg-black px-6 font-bold text-primary transition-transform active:scale-[0.98] disabled:opacity-50"
             >
               <span>{enviando ? "Enviando..." : (esMesa ? "Confirmar Pedido" : "Continuar")}</span>
               <span className="tabular-nums">{formatPrice(total)}</span>
