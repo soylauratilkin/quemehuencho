@@ -199,11 +199,13 @@ export function HomeScreen() {
       </section>
 
       {/* CATEGORÍAS STICKY */}
-      <section className="sticky top-[60px] z-20 bg-[#0a0a0a]/95 backdrop-blur-md border-b border-[#222] px-4 py-4 flex items-center min-h-[70px]">
-        <CategorySelector
-          selectedCategory={selectedCategory}
-          onCategoryChange={setSelectedCategory}
-        />
+      <section className="sticky top-[60px] z-20 bg-[#0a0a0a]/95 backdrop-blur-md border-b border-[#222] px-4 py-5">
+        <div className="flex items-center justify-center">
+          <CategorySelector
+            selectedCategory={selectedCategory}
+            onCategoryChange={setSelectedCategory}
+          />
+        </div>
       </section>
 
       {/* PRODUCTOS */}
