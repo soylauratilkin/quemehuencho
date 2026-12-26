@@ -1,19 +1,54 @@
 "use client"
 
 import { useEffect, useState } from "react"
-import { ShoppingBag } from "lucide-react"
+import { ShoppingBag, Star, Download } from "lucide-react"
 import { ProductCard } from "./product-card"
 import { CategorySelector, type CategoryId } from "./category-selector"
 import { useStore } from "./store"
 import { fetchProductsFromGoogleSheet, products as initialProducts, MENU_CSV_URL, formatPrice, type Product } from "@/lib/menu-data"
 
+// Botón de instalar PWA (aparece solo si el navegador lo soporta)
+function InstallPwaButton() {
+  const [deferredPrompt, setDeferredPrompt] = useState<any>(null)
+  const [showInstall, setShowInstall] = useState(false)
+
+  useEffect(() => {
+    const handler = (e: any) => {
+      e.preventDefault()
+      setDeferredPrompt(e)
+      setShowInstall(true)
+    }
+    window.addEventListener("beforeinstallprompt", handler)
+    return () => window.removeEventListener("beforeinstallprompt", handler)
+  }, [])
+
+  const handleInstall = async () => {
+    if (!deferredPrompt) return
+    deferredPrompt.prompt()
+    const { outcome } = await deferredPrompt.userChoice
+    if (outcome === "accepted") setShowInstall(false)
+    setDeferredPrompt(null)
+  }
+
+  if (!showInstall) return null
+
+  return (
+    <a
+      onClick={handleInstall}
+      className="flex size-12 items-center justify-center rounded-full bg-primary text-black shadow-lg transition-transform hover:scale-110 active:scale-95"
+      aria-label="Instalar app"
+    >
+      <Download className="size-6" />
+    </a>
+  )
+}
+
 export function HomeScreen() {
   const { setScreen, subtotal, itemCount, items, addItem, increment, decrement } = useStore()
   const [products, setProducts] = useState(initialProducts)
-  
   const [selectedCategory, setSelectedCategory] = useState<CategoryId>("combos")
   const [isLoading, setIsLoading] = useState(true)
-  const [mostrarMensajeLocal, setMostrarMensajeLocal] = useState(false) // <-- AGREGÁ ESTA LÍNEA
+  const [mostrarMensajeLocal, setMostrarMensajeLocal] = useState(false)
 
   useEffect(() => {
     async function loadProducts() {
@@ -29,30 +64,21 @@ export function HomeScreen() {
     loadProducts()
   }, [])
 
-  // Función wrapper para convertir Product a CartItem
   function handleAddToCart(product: Product) {
-    // Detectar si viene de QR de mesa
     const params = new URLSearchParams(window.location.search)
     const mesa = params.get("mesa")
     
-    // Solo bloquear "Para Tomar" si NO es mesa
     if (product.category === "local" && !mesa) {
       setMostrarMensajeLocal(true)
       return
     }
-
-    //  LOG PARA DEBUGGEAR
-    console.log(" Producto agregado:", product)
-    console.log("🛒 Categoría:", product.category)
-    console.log("🛒 Tiene imagen?", !!product.image)
-    console.log("🛒 Tiene precio?", !!product.price)
 
     addItem({
       productId: product.id,
       name: product.name,
       price: product.price,
       category: product.category,
-      image: product.image || "", //  Nunca undefined
+      image: product.image || "",
       quantity: 1
     })
   }
@@ -63,7 +89,7 @@ export function HomeScreen() {
     <div className="min-h-dvh pb-32 bg-[#0a0a0a]">
       
       {/* HEADER COMPACTO */}
-      <header className="sticky top-0 z-30 border-b border-[#222] bg-[#0a0a0a]/95 backdrop-blur-md px-4 py-3">
+      <header className="border-b border-[#222] bg-[#0a0a0a] px-4 py-3">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-3">
             <img 
@@ -72,7 +98,7 @@ export function HomeScreen() {
               className="h-12 w-12 rounded-full object-contain bg-[#111] p-1"
             />
             <div className="leading-tight">
-              <h1 className="text-base font-extrabold text-[#ff751f] tracking-wide">
+              <h1 className="text-base font-extrabold text-primary tracking-wide">
                 Quemehuencho
               </h1>
               <p className="text-[10px] text-gray-400 font-medium">
@@ -83,13 +109,13 @@ export function HomeScreen() {
           
           <button
             onClick={() => setScreen("cart")}
-            className="flex items-center gap-2 rounded-full bg-[#ff751f] px-3 py-2 text-black shadow-lg transition-transform active:scale-95"
+            className="flex items-center gap-2 rounded-full bg-primary px-3 py-2 text-black shadow-lg transition-transform active:scale-95"
             aria-label="Ver carrito"
           >
             <ShoppingBag className="size-5" strokeWidth={2.5} />
             {itemCount > 0 && (
               <>
-                <span className="rounded-full bg-black px-2 py-0.5 text-xs font-extrabold text-[#ff751f] tabular-nums">
+                <span className="rounded-full bg-black px-2 py-0.5 text-xs font-extrabold text-primary tabular-nums">
                   {itemCount}
                 </span>
                 <span className="font-extrabold tabular-nums text-sm">
@@ -115,13 +141,13 @@ export function HomeScreen() {
           Puerto Madryn - Argentina
         </p>
         
-        {/* ICONOS DE CONTACTO */}
-        <div className="flex items-center gap-4 mt-6">
+        {/* ICONOS DE CONTACTO + INSTALAR + RESEÑAS */}
+        <div className="flex flex-wrap items-center justify-center gap-4 mt-6">
           <a 
             href="https://wa.me/5492804007296" 
             target="_blank" 
             rel="noopener noreferrer"
-            className="flex size-12 items-center justify-center rounded-full bg-[#ff751f] text-black shadow-lg transition-transform hover:scale-110 active:scale-95"
+            className="flex size-12 items-center justify-center rounded-full bg-primary text-black shadow-lg transition-transform hover:scale-110 active:scale-95"
             aria-label="WhatsApp"
           >
             <svg viewBox="0 0 24 24" className="size-6 fill-current">
@@ -133,7 +159,7 @@ export function HomeScreen() {
             href="https://instagram.com/quemehuenchoo" 
             target="_blank" 
             rel="noopener noreferrer"
-            className="flex size-12 items-center justify-center rounded-full bg-[#ff751f] text-black shadow-lg transition-transform hover:scale-110 active:scale-95"
+            className="flex size-12 items-center justify-center rounded-full bg-primary text-black shadow-lg transition-transform hover:scale-110 active:scale-95"
             aria-label="Instagram"
           >
             <svg viewBox="0 0 24 24" className="size-6 fill-none stroke-current" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
@@ -142,12 +168,12 @@ export function HomeScreen() {
               <line x1="17.5" y1="6.5" x2="17.51" y2="6.5"></line>
             </svg>
           </a>
-          
+
           <a 
             href="https://maps.google.com/?q=Roque+Sáenz+Peña+212+Puerto+Madryn" 
             target="_blank" 
             rel="noopener noreferrer"
-            className="flex size-12 items-center justify-center rounded-full bg-[#ff751f] text-black shadow-lg transition-transform hover:scale-110 active:scale-95"
+            className="flex size-12 items-center justify-center rounded-full bg-primary text-black shadow-lg transition-transform hover:scale-110 active:scale-95"
             aria-label="Ubicación"
           >
             <svg viewBox="0 0 24 24" className="size-6 fill-none stroke-current" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
@@ -155,11 +181,25 @@ export function HomeScreen() {
               <circle cx="12" cy="10" r="3"></circle>
             </svg>
           </a>
+
+          {/* NUEVO: Botón de reseñas en Google */}
+          <a 
+            href="https://g.page/r/CfcR56QstI-eEBM/review" 
+            target="_blank" 
+            rel="noopener noreferrer"
+            className="flex size-12 items-center justify-center rounded-full bg-primary text-black shadow-lg transition-transform hover:scale-110 active:scale-95"
+            aria-label="Dejanos tu opinión"
+          >
+            <Star className="size-6 " />
+          </a>
+
+          {/* NUEVO: Botón de instalar app (solo aparece si es instalable) */}
+          <InstallPwaButton />
         </div>
       </section>
 
-      {/* CATEGORÍAS */}
-      <section className="px-4 pb-4">
+      {/* CATEGORÍAS STICKY */}
+      <section className="sticky top-0 z-30 bg-[#0a0a0a]/95 backdrop-blur-md border-b border-[#222] px-4 py-4">
         <CategorySelector
           selectedCategory={selectedCategory}
           onCategoryChange={setSelectedCategory}
@@ -167,10 +207,10 @@ export function HomeScreen() {
       </section>
 
       {/* PRODUCTOS */}
-      <section className="px-4 space-y-4">
+      <section className="px-4 space-y-4 pt-4">
         {isLoading ? (
           <div className="flex flex-col items-center justify-center py-12 gap-3">
-            <div className="h-10 w-10 animate-spin rounded-full border-4 border-[#ff751f] border-t-transparent" />
+            <div className="h-10 w-10 animate-spin rounded-full border-4 border-primary border-t-transparent" />
             <p className="text-sm text-gray-500">Cargando el menú...</p>
           </div>
         ) : filteredProducts.length === 0 ? (
@@ -192,19 +232,20 @@ export function HomeScreen() {
           </div>
         )}
       </section>
-      {/* MODAL ELEGANTE PARA PRODUCTOS DE LOCAL */}
+
+      {/* MODAL PARA PRODUCTOS DE LOCAL */}
       {mostrarMensajeLocal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4 backdrop-blur-sm animate-in fade-in duration-200">
-          <div className="w-full max-w-sm rounded-2xl bg-[#111] p-6 ring-1 ring-[#ff751f] shadow-2xl text-center">
+          <div className="w-full max-w-sm rounded-2xl bg-[#111] p-6 ring-1 ring-primary shadow-2xl text-center">
             <div className="mb-4 text-5xl">🥐🔥</div>
             <h3 className="text-xl font-bold text-white mb-2">¡Exclusivo en el local!</h3>
             <p className="text-sm text-gray-300 mb-6 leading-relaxed">
               Este producto está disponible solo para disfrutar en nuestro local. <br/>
-              <span className="text-[#ff751f] font-bold mt-1 block">¡Te esperamos en Roque Sáenz Peña 212!</span>
+              <span className="text-primary font-bold mt-1 block">¡Te esperamos en Roque Sáenz Peña 212!</span>
             </p>
             <button
               onClick={() => setMostrarMensajeLocal(false)}
-              className="w-full rounded-full bg-[#ff751f] py-3 text-sm font-bold text-black hover:bg-[#ff8a3d] transition active:scale-95"
+              className="w-full rounded-full bg-primary py-3 text-sm font-bold text-black hover:brightness-110 transition active:scale-95"
             >
               ¡Entendido, quiero ir!
             </button>

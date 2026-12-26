@@ -1,27 +1,30 @@
 @import "tailwindcss";
 
+@theme {
+  --color-primary: #f97316;
+  --color-primary-foreground: #000000;
+  --color-secondary: #1a1a1a;
+  --color-secondary-foreground: #ffffff;
+  --color-accent: #f97316;
+  --color-accent-foreground: #000000;
+  --color-destructive: #dc2626;
+  --color-destructive-foreground: #ffffff;
+  --color-muted: #2a2a2a;
+  --color-muted-foreground: #a0a0a0;
+  --color-border: #333333;
+  --color-input: #1a1a1a;
+  --color-ring: #f97316;
+  --color-add: #f97316;
+  --color-add-foreground: #000000;
+  --color-gold: #f97316;
+  --color-gold-foreground: #000000;
+}
+
 :root {
   --background: #0a0a0a;
   --foreground: #ffffff;
   --card: #111111;
   --card-foreground: #ffffff;
-  --primary: #ff751f;
-  --primary-foreground: #000000;
-  --secondary: #1a1a1a;
-  --secondary-foreground: #ffffff;
-  --muted: #2a2a2a;
-  --muted-foreground: #a0a0a0;
-  --accent: #ff751f;
-  --accent-foreground: #000000;
-  --destructive: #dc2626;
-  --destructive-foreground: #ffffff;
-  --border: #333333;
-  --input: #1a1a1a;
-  --ring: #ff751f;
-  --add: #ff751f;
-  --add-foreground: #000000;
-  --gold: #ff751f;
-  --gold-foreground: #000000;
 }
 
 * {
@@ -34,63 +37,30 @@ body {
   font-family: system-ui, -apple-system, sans-serif;
 }
 
-/* Animación de pulso para el botón de calcular */
+/* Animaciones */
 @keyframes pulse-warning {
-  0%, 100% {
-    box-shadow: 0 0 0 0 rgba(255, 117, 31, 0.7);
-  }
-  50% {
-    box-shadow: 0 0 0 12px rgba(255, 117, 31, 0);
-  }
+  0%, 100% { box-shadow: 0 0 0 0 rgba(249, 115, 22, 0.7); }
+  50% { box-shadow: 0 0 0 12px rgba(249, 115, 22, 0); }
 }
-
-.animate-pulse-warning {
-  animation: pulse-warning 2s infinite;
-}
+.animate-pulse-warning { animation: pulse-warning 2s infinite; }
 
 @keyframes pulse-glow {
-  0%, 100% { 
-    box-shadow: 0 0 15px rgba(255, 117, 31, 0.4); 
-    transform: scale(1); 
-  }
-  50% { 
-    box-shadow: 0 0 30px rgba(255, 117, 31, 0.8); 
-    transform: scale(1.02); 
-  }
+  0%, 100% { box-shadow: 0 0 15px rgba(249, 115, 22, 0.4); transform: scale(1); }
+  50% { box-shadow: 0 0 30px rgba(249, 115, 22, 0.8); transform: scale(1.02); }
 }
+.btn-ready { animation: pulse-glow 2s ease-in-out infinite; }
 
-.btn-ready { 
-  animation: pulse-glow 2s ease-in-out infinite; 
-}
-/* Animación para inputs que necesitan atención */
 @keyframes input-glow {
-  0%, 100% { 
-    box-shadow: 0 0 10px rgba(255, 117, 31, 0.3); 
-    border-color: rgba(255, 117, 31, 0.5);
-  }
-  50% { 
-    box-shadow: 0 0 20px rgba(255, 117, 31, 0.6); 
-    border-color: rgba(255, 117, 31, 1);
-  }
+  0%, 100% { box-shadow: 0 0 10px rgba(249, 115, 22, 0.3); border-color: rgba(249, 115, 22, 0.5); }
+  50% { box-shadow: 0 0 20px rgba(249, 115, 22, 0.6); border-color: rgba(249, 115, 22, 1); }
 }
-
 .input-needs-attention {
   animation: input-glow 2s ease-in-out infinite;
-  border: 2px solid rgba(255, 117, 31, 0.5);
+  border: 2px solid rgba(249, 115, 22, 0.5);
 }
 
-/* Animación para botones que necesitan atención */
 @keyframes button-glow {
-  0%, 100% { 
-    box-shadow: 0 0 10px rgba(255, 117, 31, 0.4); 
-    transform: scale(1);
-  }
-  50% { 
-    box-shadow: 0 0 25px rgba(255, 117, 31, 0.8); 
-    transform: scale(1.02);
-  }
+  0%, 100% { box-shadow: 0 0 10px rgba(249, 115, 22, 0.4); transform: scale(1); }
+  50% { box-shadow: 0 0 25px rgba(249, 115, 22, 0.8); transform: scale(1.02); }
 }
-
-.button-needs-attention {
-  animation: button-glow 2s ease-in-out infinite;
-}
+.button-needs-attention { animation: button-glow 2s ease-in-out infinite; }
